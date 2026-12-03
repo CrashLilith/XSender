@@ -1,0 +1,60 @@
+name: Build XCoder
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop-windows:
+    name: Windows · C++ / Qt 6
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+      - name: Configure
+        run: cmake -S desktop -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Upload desktop build
+        uses: actions/upload-artifact@v4
+        with:
+          name: XCoder-Windows
+          path: build/Release/XCoder.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  ios:
+    name: iPhone · Swift / iOS Simulator
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build iOS Simulator app
+        run: xcodebuild -project iphone/XCoder.xcodeproj -scheme XCoder -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Upload iOS Simulator build
+        uses: actions/upload-artifact@v4
+        with:
+          name: XCoder-iOS-Simulator
+          path: build/Build/Products/Release-iphonesimulator/XCoder.app
+          if-no-files-found: error
+          retention-days: 14
+
+  backend:
+    name: Backend · Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check Python syntax
+        run: python -m py_compile backend/server.py
+

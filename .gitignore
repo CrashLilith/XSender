@@ -1,0 +1,9 @@
+backend/xcoder.sqlite3
+backend/xcoder.sqlite3-shm
+backend/xcoder.sqlite3-wal
+__pycache__/
+*.py[cod]
+build/
+cmake-build-*/
+.DS_Store
+
